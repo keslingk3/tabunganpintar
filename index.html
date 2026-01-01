@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tabungan Pintar by Misbah</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root { --primary: #56ab2f; --bg: #f0f2f5; --text: #444; --radius: 20px; }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'Quicksand', sans-serif; background: var(--bg); margin: 0; padding: 20px; color: var(--text); display: flex; justify-content: center; }
+        .app-container { width: 100%; max-width: 420px; padding-bottom: 90px; display: none; }
+
+        /* COPYRIGHT STYLE */
+        .copyright {
+            text-align: center;
+            font-size: 11px;
+            color: #aaa;
+            margin-top: 30px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        /* HEADER & WEATHER */
+        .header-section { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; margin-top: 10px; }
+        .greet-text { font-size: 18px; font-weight: bold; color: var(--text); }
+        .greet-sub { font-size: 12px; color: #888; }
+        .weather-box { text-align: right; background: white; padding: 8px 15px; border-radius: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); font-size: 12px; display: flex; align-items: center; gap: 10px; }
+        .weather-icon { font-size: 20px; color: #ff9f43; }
+        .weather-alert { background: #e3f2fd; color: #1565c0; padding: 12px; border-radius: 15px; font-size: 13px; margin-bottom: 20px; display: none; align-items: center; gap: 10px; border-left: 5px solid #2196f3; }
+
+        /* LOGIN */
+        .login-container { width: 100%; max-width: 380px; background: white; padding: 30px; border-radius: var(--radius); text-align: center; margin-top: 50px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .login-container input { width: 100%; padding: 15px; margin-bottom: 15px; border: 2px solid #eee; border-radius: 15px; outline: none; }
+        .login-container button { width: 100%; padding: 15px; background: var(--primary); color: white; border: none; border-radius: 15px; font-weight: bold; cursor: pointer; }
+
+        /* DASHBOARD */
+        .dashboard-card { background: linear-gradient(135deg, var(--primary), #a8e063); padding: 25px; border-radius: var(--radius); color: white; margin-bottom: 25px; position: relative; overflow: hidden; box-shadow: 0 10px 25px rgba(86, 171, 47, 0.3); }
+        .dashboard-percent { font-size: 36px; font-weight: 700; margin: 0; }
+        .progress-track { background: rgba(255,255,255,0.3); height: 10px; border-radius: 10px; margin-top: 15px; overflow: hidden; }
+        .progress-fill { background: #fff; height: 100%; width: 0%; border-radius: 10px; transition: width 1s; }
+
+        /* TABS */
+        .tabs { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); width: 90%; max-width: 380px; display: flex; background: white; padding: 10px; border-radius: 20px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); z-index: 100; }
+        .tab-btn { flex: 1; padding: 10px; border: none; background: none; border-radius: 12px; font-weight: bold; color: #ccc; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 11px;}
+        .tab-btn i { font-size: 18px; }
+        .tab-btn.active { color: var(--primary); background: #f0f9eb; }
+
+        /* FORM SECTIONS */
+        .form-section { display: none; animation: fadeIn 0.4s; padding-bottom: 50px;}
+        .form-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        input, select { width: 100%; padding: 15px; border: 2px solid #eee; border-radius: 15px; font-family: 'Quicksand'; margin-bottom: 15px; outline: none; background: white;}
+        .btn-submit { width: 100%; padding: 16px; border: none; border-radius: 15px; font-weight: bold; color: white; cursor: pointer; background: var(--primary); box-shadow: 0 5px 15px rgba(86, 171, 47, 0.3); }
+        .btn-saving { background: linear-gradient(135deg, #ff9f43, #ffb065); box-shadow: 0 5px 15px rgba(255, 159, 67, 0.4); }
+
+        /* HISTORY & PROFILE */
+        .history-item { background: white; padding: 15px; border-radius: 15px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.03); margin-bottom: 10px; }
+        .text-red { color: #ff6b6b; } .text-green { color: #56ab2f; } .text-orange { color: #ff9f43; }
+        
+        .profile-header { text-align: center; background: white; padding: 30px; border-radius: var(--radius); box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        .profile-img-container { position: relative; width: 100px; height: 100px; margin: 0 auto 15px; }
+        .profile-img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 3px solid var(--primary); }
+        .profile-edit-btn { position: absolute; bottom: 0; right: 0; background: var(--primary); color: white; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        
+        #loadingOverlay { position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(255,255,255,0.9); display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 999; }
+    </style>
+</head>
+<body>
+
+<div class="login-container" id="loginScreen">
+    <h2 style="color:var(--primary);">Tabungan Pintar</h2>
+    <form onsubmit="handleLogin(event)">
+        <input type="text" id="username" placeholder="Username" required>
+        <input type="password" id="password" placeholder="Password" required>
+        <button type="submit">Masuk</button>
+        <p style="font-size:12px; margin-top:15px; color:#888; cursor:pointer;" onclick="handleForgot()">Lupa Password?</p>
+    </form>
+    
+    <div class="copyright">Copyright &copy; by Misbah</div>
+</div>
+
+<div class="app-container" id="appScreen">
+    
+    <div class="header-section">
+        <div>
+            <div class="greet-text" id="greetTime">Halo!</div>
+            <div class="greet-sub" id="greetUser">User</div>
+        </div>
+        <div class="weather-box" id="weatherBox">
+            <div style="text-align:right;">
+                <div id="weatherTemp" style="font-weight:bold;">--°C</div>
+                <div id="weatherDesc" style="color:#888;">Lokasi...</div>
+            </div>
+            <i class="fa-solid fa-cloud-sun weather-icon" id="weatherIcon"></i>
+        </div>
+    </div>
+
+    <div class="weather-alert" id="weatherAlert">
+        <i class="fa-solid fa-circle-info"></i>
+        <span id="weatherMsg">Pesan cuaca...</span>
+    </div>
+
+    <div id="view-dashboard" class="form-section active">
+        <div class="dashboard-card">
+            <i class="fa-solid fa-piggy-bank" style="position: absolute; right: -10px; bottom: -15px; font-size: 100px; opacity: 0.2;"></i>
+            <div style="font-size: 14px; opacity: 0.9;">Target Tabungan</div>
+            <h1 class="dashboard-percent" id="lblPersen">0%</h1>
+            <div class="progress-track"><div class="progress-fill" id="progressBar"></div></div>
+            <div style="font-size:12px; margin-top:5px;"><span id="lblTerkumpul">Rp 0</span> / <span id="lblTarget">Rp 0</span></div>
+        </div>
+        
+        <h3>Input Harian</h3>
+        <form onsubmit="submitForm(event)">
+            <select name="jenis"><option value="Pengeluaran">🔴 Pengeluaran</option><option value="Pemasukan">🟢 Pemasukan</option></select>
+            <select name="kategori"><option value="Makan">🍔 Makan</option><option value="Transport">🛵 Transport</option><option value="Belanja">🛍️ Belanja</option><option value="Lainnya">✨ Lainnya</option></select>
+            <input type="number" name="jumlah" placeholder="Rp Jumlah" required inputmode="numeric">
+            <input type="text" name="keterangan" placeholder="Keterangan">
+            <button type="submit" class="btn-submit">Simpan</button>
+        </form>
+    </div>
+
+    <div id="view-nabung" class="form-section">
+        <div style="text-align:center; margin-bottom:20px; margin-top: 50px;">
+            <i class="fa-solid fa-coins" style="font-size:60px; color:#ff9f43; margin-bottom: 20px;"></i>
+            <h3>Yuk Nabung!</h3>
+        </div>
+        <form onsubmit="submitForm(event)">
+            <input type="hidden" name="jenis" value="Saving">
+            <input type="hidden" name="kategori" value="Target">
+            <input type="number" name="jumlah" placeholder="Nominal Tabungan" required inputmode="numeric" style="border-color:#ff9f43; text-align: center; font-size: 20px;">
+            <input type="text" name="keterangan" placeholder="Catatan (Opsional)">
+            <button type="submit" class="btn-submit btn-saving">Masuk Celengan</button>
+        </form>
+    </div>
+
+    <div id="view-riwayat" class="form-section">
+        <h3 style="margin-top:0;">Transaksi Terakhir</h3>
+        <div id="historyList"></div>
+    </div>
+
+    <div id="view-profil" class="form-section">
+        <div class="profile-header">
+            <div class="profile-img-container">
+                <img src="https://via.placeholder.com/100" id="imgProfil" class="profile-img">
+                <label for="fileUpload" class="profile-edit-btn"><i class="fa-solid fa-camera"></i></label>
+                <input type="file" id="fileUpload" accept="image/*" style="display:none" onchange="handleFotoUpload(this)">
+            </div>
+            <div class="profile-name" id="lblUsername">User</div>
+            <button onclick="doLogout()" class="btn-submit" style="background:#ff6b6b; margin-top:20px;">Keluar</button>
+            
+            <div class="copyright">
+                Created with <span style="color:red;">❤</span><br>
+                Copyright &copy; by Misbah
+            </div>
+        </div>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('dashboard', this)"><i class="fa-solid fa-house"></i> Home</button>
+        <button class="tab-btn" onclick="switchTab('nabung', this)"><i class="fa-solid fa-sack-dollar"></i> Nabung</button>
+        <button class="tab-btn" onclick="switchTab('riwayat', this)"><i class="fa-solid fa-clock-rotate-left"></i> Riwayat</button>
+        <button class="tab-btn" onclick="switchTab('profil', this)"><i class="fa-solid fa-user"></i> Profil</button>
+    </div>
+
+</div>
+
+<div id="loadingOverlay"><i class="fa-solid fa-spinner fa-spin" style="font-size:40px; color:var(--primary);"></i></div>
+
+<script>
+    // ============================================
+    // ⚠️ GANTI URL APPS SCRIPT ANDA DISINI ⚠️
+    // ============================================
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzNyQDodoSx2RIVDV1lVdkaFiCwDlwVbdu3wcg2JJ7M-O8tHdi3vu2vgY6eoDmjMiWE/exec"; 
+
+    // --- INISIALISASI ---
+    if(localStorage.getItem("isLoggedIn") === "true") { showApp(); }
+
+    // --- FITUR GREETING & WEATHER ---
+    function initWeather() {
+        const hour = new Date().getHours();
+        let greet = "Selamat Pagi ☀️";
+        if (hour >= 10 && hour < 15) greet = "Selamat Siang 🌤️";
+        else if (hour >= 15 && hour < 18.5) greet = "Selamat Sore 🌇";
+        else if (hour >= 18.5 || hour < 4) greet = "Selamat Malam 🌙";
+        
+        document.getElementById("greetTime").innerText = greet;
+        document.getElementById("greetUser").innerText = localStorage.getItem("username") || "Teman";
+
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(position => {
+                const lat = position.coords.latitude; const lon = position.coords.longitude;
+                fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`)
+                .then(r => r.json()).then(data => updateWeatherUI(data.current_weather))
+                .catch(e => console.log("Gagal ambil cuaca"));
+            }, () => { document.getElementById("weatherDesc").innerText = "Lokasi Off"; });
+        }
+    }
+
+    function updateWeatherUI(weather) {
+        const temp = Math.round(weather.temperature);
+        const code = weather.weathercode;
+        document.getElementById("weatherTemp").innerText = temp + "°C";
+        
+        const alertBox = document.getElementById("weatherAlert");
+        const msg = document.getElementById("weatherMsg");
+        const icon = document.getElementById("weatherIcon");
+        let info = "";
+
+        if(code <= 1) { 
+            document.getElementById("weatherDesc").innerText = "Cerah";
+            icon.className = "fa-solid fa-sun weather-icon"; icon.style.color = "#ff9f43";
+            info = "Cuaca panas! ☀️ Jangan lupa berteduh.";
+        } else if(code <= 3) {
+            document.getElementById("weatherDesc").innerText = "Mendung";
+            icon.className = "fa-solid fa-cloud weather-icon"; icon.style.color = "#7f8c8d";
+            info = "Langit mendung. ☁️ Hati-hati mau hujan.";
+        } else if(code <= 82) {
+            document.getElementById("weatherDesc").innerText = "Hujan";
+            icon.className = "fa-solid fa-cloud-showers-heavy weather-icon"; icon.style.color = "#3498db";
+            info = "Hujan turun! 🌧️ Awas licin & sedia payung.";
+        } else {
+            document.getElementById("weatherDesc").innerText = "Badai";
+            icon.className = "fa-solid fa-bolt weather-icon"; icon.style.color = "#8e44ad";
+            info = "⚡ Cuaca buruk! Tetap waspada.";
+        }
+
+        if(info !== "") { msg.innerText = info; alertBox.style.display = "flex"; }
+    }
+
+    // --- CORE FUNCTIONS ---
+    function showApp() {
+        document.getElementById("loginScreen").style.display = "none";
+        document.getElementById("appScreen").style.display = "block";
+        document.getElementById("lblUsername").innerText = localStorage.getItem("username") || "User";
+        const savedFoto = localStorage.getItem("fotoProfil");
+        if(savedFoto) document.getElementById("imgProfil").src = savedFoto;
+        loadSummary(); initWeather();
+    }
+
+    function handleLogin(e) {
+        e.preventDefault(); showLoading(true);
+        const u = document.getElementById("username").value; const p = document.getElementById("password").value;
+        fetch(`${SCRIPT_URL}?action=login&username=${u}&password=${p}`).then(r=>r.json()).then(d=>{
+            if(d.status==="success"){
+                localStorage.setItem("isLoggedIn","true"); localStorage.setItem("username",u);
+                if(d.foto) localStorage.setItem("fotoProfil",d.foto);
+                showApp();
+            } else alert(d.message);
+        }).finally(()=>showLoading(false));
+    }
+    
+    function switchTab(t,b) {
+        document.querySelectorAll('.form-section').forEach(e=>e.classList.remove('active'));
+        document.getElementById('view-'+t).classList.add('active');
+        document.querySelectorAll('.tab-btn').forEach(e=>e.classList.remove('active'));
+        if(b) b.classList.add('active');
+        if(t==='riwayat') loadHistory();
+    }
+
+    function loadSummary() {
+        fetch(`${SCRIPT_URL}?action=getSummary`).then(r=>r.json()).then(d => {
+            document.getElementById("lblPersen").innerText = d.persen + "%";
+            document.getElementById("progressBar").style.width = d.persen + "%";
+            document.getElementById("lblTerkumpul").innerText = formatRupiah(d.terkumpul);
+            document.getElementById("lblTarget").innerText = formatRupiah(d.target);
+        });
+    }
+
+    function loadHistory() {
+        const list = document.getElementById("historyList"); list.innerHTML = '<p style="text-align:center">Loading...</p>';
+        fetch(`${SCRIPT_URL}?action=getHistory`).then(r=>r.json()).then(d=>{
+            list.innerHTML=""; if(d.length===0){list.innerHTML='<p style="text-align:center">Kosong</p>';return;}
+            d.forEach(i=>{
+                let c = i.jenis==="Pemasukan"?"text-green":(i.jenis==="Saving"?"text-orange":"text-red");
+                list.innerHTML+=`<div class="history-item"><div><div style="font-weight:bold;">${i.kategori}</div><div style="font-size:11px;color:#999;">${i.tanggal}</div></div><div class="${c}" style="font-weight:bold;">${formatRupiah(i.jumlah)}</div></div>`;
+            });
+        });
+    }
+
+    function submitForm(e) {
+        e.preventDefault(); showLoading(true);
+        fetch(SCRIPT_URL, {method:'POST',body:new FormData(e.target)}).then(r=>r.json()).then(d=>{
+            alert("✅ Disimpan"); e.target.reset(); loadSummary();
+        }).finally(()=>showLoading(false));
+    }
+
+    function handleFotoUpload(input) {
+        if(input.files && input.files[0]) {
+            const r = new FileReader(); showLoading(true);
+            r.onload = function(e) {
+                const img = new Image(); img.src = e.target.result;
+                img.onload = function() {
+                    const c = document.createElement('canvas'); const ctx = c.getContext('2d');
+                    const sc = 200/img.width; c.width=200; c.height=img.height*sc;
+                    ctx.drawImage(img,0,0,c.width,c.height);
+                    const base64 = c.toDataURL('image/jpeg',0.7);
+                    document.getElementById('imgProfil').src = base64;
+                    const fd = new FormData(); fd.append("foto", base64);
+                    fetch(`${SCRIPT_URL}?action=updateFoto&username=${localStorage.getItem("username")}`,{method:'POST',body:fd})
+                    .then(res=>res.json()).then(d=>{localStorage.setItem("fotoProfil", base64); alert("Foto Diganti");})
+                    .finally(()=>showLoading(false));
+                }
+            }; r.readAsDataURL(input.files[0]);
+        }
+    }
+
+    function doLogout() { localStorage.clear(); location.reload(); }
+    function handleForgot() { const u=prompt("Username:"); if(u){showLoading(true); fetch(`${SCRIPT_URL}?action=lupaPassword&username=${u}`).then(r=>r.json()).then(d=>alert(d.message)).finally(()=>showLoading(false));}}
+    function showLoading(s) { document.getElementById("loadingOverlay").style.display = s?"flex":"none"; }
+    function formatRupiah(n) { return new Intl.NumberFormat('id-ID', {style:'currency',currency:'IDR',minimumFractionDigits:0}).format(n); }
+</script>
+
+</body>
+</html>
